@@ -1,0 +1,60 @@
+# First cloud queue (float32, superseded by jobs_f64_tables.txt for table numbers; kept for the record).
+# Next-steps batch for one H100. Heaviest first. Each line is one job.
+# Convergence at chi = 512 and 256 (seed 0)
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 512 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 512 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 7 --chi 256 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 256 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 20 --chi 256 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 256 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 256 --seeds 0
+# MPS-CCS row of Table 3: chi = 128, seeds 0 to 4
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 7 --chi 128 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 7 --chi 128 --seeds 1
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 7 --chi 128 --seeds 2
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 7 --chi 128 --seeds 3
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 7 --chi 128 --seeds 4
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 20 --chi 128 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 20 --chi 128 --seeds 1
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 20 --chi 128 --seeds 2
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 20 --chi 128 --seeds 3
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 20 --chi 128 --seeds 4
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 128 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 128 --seeds 1
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 128 --seeds 2
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 128 --seeds 3
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 128 --seeds 4
+uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 128 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 128 --seeds 1
+uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 128 --seeds 2
+uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 128 --seeds 3
+uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 128 --seeds 4
+# OC-CCS dimer 20 ns in double precision (PD check)
+uv run python scripts/run_occcs.py --bench dimer --ta 20 --dt 0.01 --bath conditional --q 20 --precision float64
+# Table 4 chi scan (seed 0)
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 16 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 32 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 64 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 16 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 32 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 64 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 16 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 32 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 64 --seeds 0
+# Block-ordering sensitivity (seed 0, order seeds 1 to 4)
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 32 --seeds 0 --order-seed 1
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 64 --seeds 0 --order-seed 1
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 32 --seeds 0 --order-seed 1
+uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 32 --seeds 0 --order-seed 1
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 32 --seeds 0 --order-seed 2
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 64 --seeds 0 --order-seed 2
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 32 --seeds 0 --order-seed 2
+uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 32 --seeds 0 --order-seed 2
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 32 --seeds 0 --order-seed 3
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 64 --seeds 0 --order-seed 3
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 32 --seeds 0 --order-seed 3
+uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 32 --seeds 0 --order-seed 3
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 32 --seeds 0 --order-seed 4
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 64 --seeds 0 --order-seed 4
+uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 32 --seeds 0 --order-seed 4
+uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 32 --seeds 0 --order-seed 4

@@ -1,0 +1,20 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  cpu-tests:
+    runs-on: ubuntu-latest
+    env:
+      UV_NO_SYNC: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install dependencies (CPU build of torch)
+        run: |
+          uv sync
+          uv pip install --python .venv/bin/python --reinstall torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Run tests (GPU tests skip themselves)
+        run: uv run python -m unittest discover -s tests -t . -v

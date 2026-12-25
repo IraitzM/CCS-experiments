@@ -1,0 +1,44 @@
+# SkyPilot task: run MPS-CCS (or OC-CCS) on a rented GPU.
+#   sky launch -c ccs sky/mps_ccs.yaml --env BENCH=cylinder --env TA=2 --env CHI=128 --env SEEDS="0 1 2 3 4"
+#   sky logs ccs            # follow the output
+#   sky rsync-down ccs '~/sky_workdir/results/' results/   # copy results back
+#   sky down ccs            # stop paying
+name: ccs
+
+resources:
+  infra: lambda
+  accelerators: [H100:1, A100:1, A10:1]   # tried in this order
+  disk_size: 100
+
+workdir: .
+
+# data/ is git-ignored (and so skipped by the workdir sync); upload it on its own.
+file_mounts:
+  ~/ccs-data: ./data
+
+envs:
+  UV_NO_SYNC: "1"
+  CSS_DATA: ~/ccs-data
+  BENCH: cylinder
+  TA: "2"
+  CHI: "128"
+  SEEDS: "0 1 2 3 4"
+  SCRIPT: run_mps_ccs   # or run_occcs (then pass its flags in EXTRA)
+  EXTRA: ""
+
+setup: |
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  export PATH=$HOME/.local/bin:$PATH
+  uv sync
+  # Lambda images ship a CUDA 12.8 driver, while uv.lock pins a CUDA 13 build of torch.
+  # Swap in the newest CUDA 12 build; UV_NO_SYNC (set in envs) stops `uv run` from undoing it.
+  uv pip install --python .venv/bin/python --reinstall "torch==2.13.0" --index-url https://download.pytorch.org/whl/cu129
+
+run: |
+  export PATH=$HOME/.local/bin:$PATH
+  nvidia-smi
+  if [ "$SCRIPT" = "run_mps_ccs" ]; then
+    uv run python scripts/run_mps_ccs.py --bench $BENCH --ta $TA --chi $CHI --seeds $SEEDS --backend gpu $EXTRA
+  else
+    uv run python scripts/run_occcs.py --bench $BENCH --ta $TA --seeds $SEEDS $EXTRA
+  fi

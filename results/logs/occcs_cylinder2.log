@@ -1,0 +1,21 @@
+0 {'linear': 0.9489, 'inverse': 0.2632, 'log': 0.3238} pd True qpu 7.4675 elapsed 5.2
+1 {'linear': 1.5814, 'inverse': 0.5693, 'log': 0.6166} pd True qpu 6.1228 elapsed 9.2
+2 {'linear': 1.2366, 'inverse': 0.2231, 'log': 0.3399} pd True qpu 6.7992 elapsed 13.2
+3 {'linear': 0.8806, 'inverse': 0.2702, 'log': 0.3236} pd True qpu 5.6449 elapsed 17.3
+4 {'linear': 1.2601, 'inverse': 0.4445, 'log': 0.5228} pd True qpu 7.8991 elapsed 22.8
+5 {'linear': 0.9996, 'inverse': 0.3013, 'log': 0.3756} pd True qpu 7.6813 elapsed 31.4
+6 {'linear': 1.0306, 'inverse': 0.2461, 'log': 0.3267} pd True qpu 6.8917 elapsed 35.3
+7 {'linear': 1.3935, 'inverse': 0.2536, 'log': 0.3725} pd True qpu 6.5089 elapsed 39.3
+8 {'linear': 1.3248, 'inverse': 0.4782, 'log': 0.5617} pd True qpu 6.425 elapsed 43.1
+9 {'linear': 1.0461, 'inverse': 0.4065, 'log': 0.4765} pd True qpu 6.656 elapsed 47.0
+10 {'linear': 1.0281, 'inverse': 0.4488, 'log': 0.4906} pd True qpu 7.2986 elapsed 50.9
+11 {'linear': 1.1997, 'inverse': 0.2362, 'log': 0.3431} pd True qpu 6.0375 elapsed 54.9
+12 {'linear': 1.0919, 'inverse': 0.2453, 'log': 0.3103} pd True qpu 6.5652 elapsed 58.8
+13 {'linear': 0.996, 'inverse': 0.264, 'log': 0.3405} pd True qpu 5.8243 elapsed 62.7
+14 {'linear': 1.1861, 'inverse': 0.1774, 'log': 0.3014} pd True qpu 6.6389 elapsed 66.6
+15 {'linear': 1.2558, 'inverse': 0.3036, 'log': 0.4109} pd True qpu 6.5866 elapsed 70.7
+16 {'linear': 0.7804, 'inverse': 0.1851, 'log': 0.262} pd True qpu 7.9771 elapsed 75.1
+17 {'linear': 0.7677, 'inverse': 0.208, 'log': 0.2546} pd True qpu 7.2419 elapsed 79.2
+18 {'linear': 1.224, 'inverse': 0.3648, 'log': 0.461} pd True qpu 5.6441 elapsed 83.4
+19 {'linear': 1.0607, 'inverse': 0.4341, 'log': 0.4983} pd True qpu 7.3238 elapsed 87.5
+MEANS {'linear': np.float64(1.1146176962667518), 'inverse': np.float64(0.31617033140366246), 'log': np.float64(0.3956285055276239)} PD 20 /20 time 87.51567530632019

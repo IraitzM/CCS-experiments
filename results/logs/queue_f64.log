@@ -1,0 +1,6 @@
+4 jobs, 4 workers, 1 GPU(s)
+[    837s] line   5 rc=0    837s  uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 128 --seeds 0 --precision float64
+[   1112s] line   3 rc=0   1112s  uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 20 --chi 128 --seeds 0 --precision float64
+[   1438s] line   4 rc=0   1438s  uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 20 --chi 512 --seeds 0
+[   1827s] line   2 rc=0   1827s  uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 20 --chi 256 --seeds 0 --precision float64
+queue finished

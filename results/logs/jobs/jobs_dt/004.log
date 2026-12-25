@@ -1,0 +1,37 @@
+$ uv run python scripts/run_mps_ccs.py --backend gpu --precision float64 --bench dimer --ta 20 --chi 128 --seeds 0 --dt-scale 0.5
+  imaginary init 60x0.005 ns: 33.6s
+  step 25/980 t=0.312 (17.1s) chi=12
+  step 50/980 t=0.625 (34.8s) chi=12
+  step 75/980 t=0.938 (53.0s) chi=12
+  step 100/980 t=1.250 (71.5s) chi=13
+  step 125/980 t=1.562 (90.4s) chi=11
+  step 150/980 t=1.875 (109.5s) chi=13
+  step 175/980 t=2.188 (129.0s) chi=13
+  step 200/980 t=2.500 (148.8s) chi=12
+  step 225/980 t=2.812 (169.0s) chi=12
+  step 250/980 t=3.125 (189.5s) chi=13
+  step 275/980 t=3.438 (210.6s) chi=13
+  step 300/980 t=3.750 (232.0s) chi=13
+  step 325/980 t=4.062 (253.8s) chi=14
+  step 350/980 t=4.375 (275.9s) chi=12
+  step 375/980 t=4.688 (298.5s) chi=17
+  step 400/980 t=5.000 (322.6s) chi=16
+  step 425/980 t=5.312 (350.3s) chi=22
+  step 450/980 t=5.625 (383.1s) chi=26
+  step 475/980 t=5.938 (424.3s) chi=33
+  step 500/980 t=6.250 (473.2s) chi=38
+  step 525/980 t=6.562 (530.7s) chi=45
+  step 550/980 t=6.875 (602.8s) chi=61
+  step 575/980 t=7.188 (707.3s) chi=116
+  step 600/980 t=7.500 (861.8s) chi=128
+  step 625/980 t=7.812 (1037.8s) chi=128
+  step 650/980 t=8.125 (1240.4s) chi=128
+  step 675/980 t=8.438 (1441.2s) chi=128
+  step 700/980 t=8.750 (1634.1s) chi=128
+  step 725/980 t=9.125 (1784.0s) chi=128
+  step 750/980 t=9.750 (1914.6s) chi=128
+  step 775/980 t=10.375 (2028.5s) chi=128
+  step 800/980 t=11.000 (2133.9s) chi=128
+  step 825/980 t=12.250 (2233.4s) chi=128
+  real evolution 849 nonzero intervals: 2326.1s
+dimer 20ns chi=128 order=0 seed 0: error 0.8600% in 2363s on NVIDIA H100 PCIe

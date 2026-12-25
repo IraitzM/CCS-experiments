@@ -1,0 +1,22 @@
+$ uv run python scripts/run_occcs.py --bench cylinder --ta 7 --dt 0.005 --bath conditional --q 20 --precision float64
+seed 0: linear 1.6581%, inverse 0.2697%, log 0.3348%, PD True, QPU 4.283%, 165s
+seed 1: linear 2.4312%, inverse 0.7403%, log 0.5965%, PD True, QPU 4.731%, 320s
+seed 2: linear 2.3023%, inverse 0.4835%, log 0.4562%, PD True, QPU 4.954%, 462s
+seed 3: linear 2.4271%, inverse 0.6918%, log 0.5214%, PD True, QPU 4.688%, 586s
+seed 4: linear 2.1391%, inverse 0.3565%, log 0.5090%, PD True, QPU 5.433%, 709s
+seed 5: linear 2.0213%, inverse 0.3532%, log 0.3723%, PD True, QPU 5.227%, 823s
+seed 6: linear 1.5844%, inverse 0.2850%, log 0.3453%, PD True, QPU 4.774%, 931s
+seed 7: linear 1.8809%, inverse 0.3661%, log 0.4320%, PD True, QPU 4.660%, 1023s
+seed 8: linear 2.2949%, inverse 0.5257%, log 0.5912%, PD True, QPU 4.493%, 1111s
+seed 9: linear 2.0721%, inverse 0.4724%, log 0.4139%, PD True, QPU 3.910%, 1196s
+seed 10: linear 1.8750%, inverse 0.3425%, log 0.4126%, PD True, QPU 3.599%, 1281s
+seed 11: linear 3.3594%, inverse 0.5043%, log 0.6420%, PD True, QPU 4.030%, 1367s
+seed 12: linear 1.6349%, inverse 0.4212%, log 0.3348%, PD True, QPU 3.220%, 1456s
+seed 13: linear 1.8647%, inverse 0.3322%, log 0.4044%, PD True, QPU 4.307%, 1549s
+seed 14: linear 1.9731%, inverse 0.4203%, log 0.3556%, PD True, QPU 3.929%, 1644s
+seed 15: linear 2.2685%, inverse 0.4654%, log 0.5068%, PD True, QPU 4.047%, 1741s
+seed 16: linear 1.2786%, inverse 0.2305%, log 0.2645%, PD True, QPU 4.650%, 1839s
+seed 17: linear 1.5821%, inverse 0.2583%, log 0.2751%, PD True, QPU 5.124%, 1932s
+seed 18: linear 2.1301%, inverse 0.3777%, log 0.4433%, PD True, QPU 4.104%, 2024s
+seed 19: linear 1.6378%, inverse 0.4263%, log 0.4313%, PD True, QPU 4.653%, 2115s
+MEAN linear 2.0208%, inverse 0.4161%, log 0.4321%, PD 20/20

@@ -1,0 +1,27 @@
+skip existing diamond_20ns_conditional_q24_dt0.02
+skip existing cylinder_7ns_conditional_q20_dt0.005
+skip existing cylinder_20ns_conditional_q20_dt0.01
+dimer 20 seed 0 {'linear': 47.9961, 'inverse': None, 'log': 27.8664} pd False qpu 4.1443 elapsed 4.9
+dimer 20 seed 1 {'linear': 53.9439, 'inverse': None, 'log': 40.3718} pd False qpu 4.7403 elapsed 8.7
+dimer 20 seed 2 {'linear': 46.1904, 'inverse': None, 'log': 22.3801} pd False qpu 3.6979 elapsed 12.7
+dimer 20 seed 3 {'linear': 51.2247, 'inverse': None, 'log': 43.239} pd False qpu 3.3402 elapsed 16.6
+dimer 20 seed 4 {'linear': 60.5797, 'inverse': None, 'log': 37.9567} pd False qpu 5.7021 elapsed 20.3
+dimer 20 seed 5 {'linear': 59.5459, 'inverse': None, 'log': 36.3571} pd False qpu 4.3106 elapsed 24.2
+dimer 20 seed 6 {'linear': 51.1419, 'inverse': None, 'log': 29.8833} pd False qpu 5.2018 elapsed 28.0
+dimer 20 seed 7 {'linear': 58.3553, 'inverse': None, 'log': 37.0213} pd False qpu 4.3794 elapsed 31.8
+dimer 20 seed 8 {'linear': 62.3651, 'inverse': None, 'log': 37.5638} pd False qpu 4.4926 elapsed 35.6
+dimer 20 seed 9 {'linear': 49.1466, 'inverse': None, 'log': 33.172} pd False qpu 3.8949 elapsed 39.4
+dimer 20 seed 10 {'linear': 59.404, 'inverse': None, 'log': 37.7898} pd False qpu 4.2073 elapsed 43.2
+dimer 20 seed 11 {'linear': 52.5021, 'inverse': None, 'log': 30.0963} pd False qpu 5.1148 elapsed 47.1
+dimer 20 seed 12 {'linear': 45.6587, 'inverse': None, 'log': 45.738} pd False qpu 4.0214 elapsed 50.9
+dimer 20 seed 13 {'linear': 41.1138, 'inverse': None, 'log': 24.5425} pd False qpu 2.8976 elapsed 54.7
+dimer 20 seed 14 {'linear': 47.6886, 'inverse': None, 'log': 26.8333} pd False qpu 3.5875 elapsed 58.6
+dimer 20 seed 15 {'linear': 58.075, 'inverse': None, 'log': 36.1198} pd False qpu 3.6961 elapsed 62.5
+dimer 20 seed 16 {'linear': 50.2574, 'inverse': None, 'log': 26.4519} pd False qpu 4.048 elapsed 66.4
+dimer 20 seed 17 {'linear': 48.5877, 'inverse': None, 'log': 21.0961} pd False qpu 3.8098 elapsed 70.3
+dimer 20 seed 18 {'linear': 54.9207, 'inverse': None, 'log': 36.6671} pd False qpu 4.8858 elapsed 74.4
+dimer 20 seed 19 {'linear': 49.4533, 'inverse': None, 'log': 33.6142} pd False qpu 5.257 elapsed 78.4
+/tmp/opencode/run_occcs_all.py:54: RuntimeWarning: Mean of empty slice
+  {k: round(float(np.nanmean(v)), 4) for k, v in errs.items()},
+MEANS dimer_20ns_conditional_q20_dt0.01 {'linear': 52.4075, 'inverse': nan, 'log': 33.238} PD 0 / 20 time 78.4
+ALL DONE

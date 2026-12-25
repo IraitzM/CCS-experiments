@@ -1,0 +1,1 @@
+uv run python scripts/run_occcs.py --bench cylinder --ta 7 --dt 0.005 --bath conditional --q 20 --precision float64

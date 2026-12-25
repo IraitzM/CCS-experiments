@@ -1,0 +1,20 @@
+$ uv run python scripts/run_mps_ccs.py --backend gpu --bench dimer --ta 20 --chi 256 --seeds 0
+  imaginary init 60x0.005 ns: 27.1s
+  step 25/490 t=0.625 (15.1s) chi=17
+  step 50/490 t=1.250 (31.1s) chi=16
+  step 75/490 t=1.875 (47.1s) chi=19
+  step 100/490 t=2.500 (63.4s) chi=15
+  step 125/490 t=3.125 (80.2s) chi=19
+  step 150/490 t=3.750 (99.0s) chi=21
+  step 175/490 t=4.375 (121.0s) chi=28
+  step 200/490 t=5.000 (146.9s) chi=32
+  step 225/490 t=5.625 (175.9s) chi=40
+  step 250/490 t=6.250 (213.2s) chi=50
+  step 275/490 t=6.875 (267.4s) chi=112
+  step 300/490 t=7.500 (441.8s) chi=256
+  step 325/490 t=8.125 (829.7s) chi=256
+  step 350/490 t=8.750 (1199.1s) chi=256
+  step 375/490 t=9.750 (1534.2s) chi=256
+  step 400/490 t=11.000 (1824.3s) chi=256
+  real evolution 424 nonzero intervals: 2100.2s
+dimer 20ns chi=256 order=0 seed 0: error 9.1082% in 2131s on NVIDIA H100 PCIe

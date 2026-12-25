@@ -1,0 +1,5 @@
+# float64 checks of the non-monotonic chi dependence at cylinder 20 ns, plus chi=512 there
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 20 --chi 256 --seeds 0 --precision float64
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 20 --chi 128 --seeds 0 --precision float64
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 20 --chi 512 --seeds 0
+uv run python scripts/run_mps_ccs.py --backend gpu --bench cylinder --ta 2 --chi 128 --seeds 0 --precision float64

@@ -1,0 +1,14 @@
+$ uv run python scripts/run_mps_ccs.py --backend gpu --precision float64 --bench cylinder --ta 2 --chi 16 --seeds 0
+  imaginary init 60x0.005 ns: 22.6s
+  step 25/400 t=0.125 (8.5s) chi=9
+  step 50/400 t=0.250 (17.2s) chi=9
+  step 75/400 t=0.375 (26.1s) chi=9
+  step 100/400 t=0.500 (35.0s) chi=9
+  step 125/400 t=0.625 (44.4s) chi=14
+  step 150/400 t=0.750 (57.5s) chi=16
+  step 175/400 t=0.875 (72.3s) chi=16
+  step 200/400 t=1.000 (87.7s) chi=16
+  step 225/400 t=1.125 (103.5s) chi=16
+  step 250/400 t=1.250 (119.4s) chi=16
+  real evolution 269 nonzero intervals: 131.6s
+cylinder 2ns chi=16 order=0 seed 0: error 45.1231% in 157s on NVIDIA H100 PCIe

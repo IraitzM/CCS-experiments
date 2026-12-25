@@ -1,0 +1,2 @@
+$ uv run python scripts/run_mps_ccs.py --backend gpu --precision float64 --bench cylinder --ta 20 --chi 128 --seeds 0
+/home/ubuntu/sky_workdir/results/mps/cylinder_20ns/chi128_f64/seed00.npz exists, skipping

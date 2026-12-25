@@ -1,0 +1,20 @@
+$ uv run python scripts/run_mps_ccs.py --backend gpu --bench diamond --ta 20 --chi 64 --seeds 0
+  imaginary init 60x0.005 ns: 36.5s
+  step 25/490 t=0.625 (15.1s) chi=12
+  step 50/490 t=1.250 (30.7s) chi=14
+  step 75/490 t=1.875 (46.0s) chi=12
+  step 100/490 t=2.500 (61.7s) chi=14
+  step 125/490 t=3.125 (77.7s) chi=14
+  step 150/490 t=3.750 (93.4s) chi=16
+  step 175/490 t=4.375 (110.4s) chi=20
+  step 200/490 t=5.000 (129.1s) chi=20
+  step 225/490 t=5.625 (151.3s) chi=33
+  step 250/490 t=6.250 (194.0s) chi=43
+  step 275/490 t=6.875 (252.2s) chi=64
+  step 300/490 t=7.500 (328.0s) chi=64
+  step 325/490 t=8.125 (406.8s) chi=64
+  step 350/490 t=8.750 (487.4s) chi=64
+  step 375/490 t=9.750 (568.3s) chi=64
+  step 400/490 t=11.000 (644.5s) chi=64
+  real evolution 424 nonzero intervals: 721.7s
+diamond 20ns chi=64 order=0 seed 0: error 15.3726% in 763s on NVIDIA H100 PCIe

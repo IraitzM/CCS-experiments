@@ -1,0 +1,39 @@
+# SkyPilot task: run a jobs file (one command per line) on a rented Lambda GPU.
+#   sky launch -c ccs sky/queue.yaml --env JOBS=sky/jobs_f64_tables.txt --env WORKERS=10
+#   sky logs ccs                                              # queue progress
+#   sky rsync-down ccs '~/sky_workdir/results/' results/      # pull results at any time
+#   sky down ccs                                              # stop paying
+name: ccs-queue
+
+resources:
+  infra: lambda
+  accelerators: [H100:1, A100:1]   # tried in this order
+  disk_size: 100
+
+workdir: .
+
+# data/ is git-ignored (and so skipped by the workdir sync); upload it on its own.
+file_mounts:
+  ~/ccs-data: ./data
+
+envs:
+  UV_NO_SYNC: "1"
+  CSS_DATA: ~/ccs-data
+  JOBS: sky/jobs_f64_tables.txt
+  WORKERS: "8"
+
+setup: |
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  export PATH=$HOME/.local/bin:$PATH
+  uv sync
+  # Lambda images ship a CUDA 12.8 driver, while uv.lock pins a CUDA 13 build of torch.
+  # Swap in the newest CUDA 12 build; UV_NO_SYNC (set in envs) stops `uv run` from undoing it.
+  uv pip install --python .venv/bin/python --reinstall "torch==2.13.0" --index-url https://download.pytorch.org/whl/cu129
+  nvidia-smi; which nvcc && nvcc --version || ls /usr/local | grep -i cuda
+
+run: |
+  export PATH=$HOME/.local/bin:$PATH
+  # Many small jobs share one GPU: the MPS daemon lets their kernels run side by side
+  # instead of time-slicing whole contexts (which made each job several times slower).
+  nvidia-cuda-mps-control -d 2>/dev/null || true
+  uv run python scripts/job_queue.py $JOBS --workers $WORKERS

@@ -1,0 +1,61 @@
+diamond 20 seed 0 {'linear': 22.136, 'inverse': None, 'log': 4.2943} pd False qpu 5.2 elapsed 66.9
+diamond 20 seed 1 {'linear': 28.3128, 'inverse': None, 'log': 9.4214} pd False qpu 5.2235 elapsed 134.7
+diamond 20 seed 2 {'linear': 29.0933, 'inverse': None, 'log': 8.1657} pd False qpu 7.9499 elapsed 202.8
+diamond 20 seed 3 {'linear': 33.0339, 'inverse': None, 'log': 10.5544} pd False qpu 4.4526 elapsed 271.4
+diamond 20 seed 4 {'linear': 31.4657, 'inverse': None, 'log': 13.0718} pd False qpu 7.3924 elapsed 338.7
+/tmp/opencode/run_occcs_all.py:54: RuntimeWarning: Mean of empty slice
+  {k: round(float(np.nanmean(v)), 4) for k, v in errs.items()},
+MEANS diamond_20ns_conditional_q24_dt0.02 {'linear': 28.8084, 'inverse': nan, 'log': 9.1015} PD 0 / 5 time 338.7
+cylinder 7 seed 0 {'linear': 1.6575, 'inverse': 0.2694, 'log': 0.3326} pd True qpu 4.2833 elapsed 33.4
+cylinder 7 seed 1 {'linear': 2.4307, 'inverse': 0.7429, 'log': 0.593} pd True qpu 4.7309 elapsed 66.6
+cylinder 7 seed 2 {'linear': 2.302, 'inverse': 0.4876, 'log': 0.4528} pd True qpu 4.954 elapsed 99.7
+cylinder 7 seed 3 {'linear': 2.4271, 'inverse': 0.7024, 'log': 0.5199} pd True qpu 4.6881 elapsed 132.7
+cylinder 7 seed 4 {'linear': 2.1384, 'inverse': 0.3562, 'log': 0.5045} pd True qpu 5.4329 elapsed 165.7
+cylinder 7 seed 5 {'linear': 2.0206, 'inverse': 0.3506, 'log': 0.3682} pd True qpu 5.2268 elapsed 198.6
+cylinder 7 seed 6 {'linear': 1.584, 'inverse': 0.2835, 'log': 0.3427} pd True qpu 4.7736 elapsed 231.6
+cylinder 7 seed 7 {'linear': 1.8807, 'inverse': 0.3664, 'log': 0.4297} pd True qpu 4.6595 elapsed 264.5
+cylinder 7 seed 8 {'linear': 2.2941, 'inverse': 0.5272, 'log': 0.5881} pd True qpu 4.4934 elapsed 297.4
+cylinder 7 seed 9 {'linear': 2.0718, 'inverse': 0.4737, 'log': 0.4112} pd True qpu 3.9095 elapsed 330.4
+cylinder 7 seed 10 {'linear': 1.8744, 'inverse': 0.3417, 'log': 0.409} pd True qpu 3.5987 elapsed 363.5
+cylinder 7 seed 11 {'linear': 3.3591, 'inverse': 0.5056, 'log': 0.6387} pd True qpu 4.0299 elapsed 396.4
+cylinder 7 seed 12 {'linear': 1.6345, 'inverse': 0.4255, 'log': 0.3327} pd True qpu 3.2199 elapsed 429.4
+cylinder 7 seed 13 {'linear': 1.8642, 'inverse': 0.3255, 'log': 0.4} pd True qpu 4.3072 elapsed 462.4
+cylinder 7 seed 14 {'linear': 1.973, 'inverse': 0.4302, 'log': 0.3537} pd True qpu 3.9289 elapsed 495.3
+cylinder 7 seed 15 {'linear': 2.2676, 'inverse': 0.4664, 'log': 0.5012} pd True qpu 4.0474 elapsed 528.3
+cylinder 7 seed 16 {'linear': 1.2785, 'inverse': 0.2308, 'log': 0.2635} pd True qpu 4.6502 elapsed 561.2
+cylinder 7 seed 17 {'linear': 1.5817, 'inverse': 0.2613, 'log': 0.2729} pd True qpu 5.124 elapsed 594.2
+cylinder 7 seed 18 {'linear': 2.1296, 'inverse': 0.3814, 'log': 0.4412} pd True qpu 4.1037 elapsed 627.2
+cylinder 7 seed 19 {'linear': 1.637, 'inverse': 0.4289, 'log': 0.4275} pd True qpu 4.6533 elapsed 660.1
+MEANS cylinder_7ns_conditional_q20_dt0.005 {'linear': 2.0203, 'inverse': 0.4179, 'log': 0.4292} PD 20 / 20 time 660.1
+cylinder 20 seed 0 {'linear': 26.3306, 'inverse': None, 'log': 6.6042} pd False qpu 6.9604 elapsed 46.5
+cylinder 20 seed 1 {'linear': 39.7276, 'inverse': None, 'log': 13.4046} pd False qpu 5.2117 elapsed 92.9
+cylinder 20 seed 2 {'linear': 30.8617, 'inverse': None, 'log': 7.591} pd False qpu 5.5266 elapsed 139.1
+cylinder 20 seed 3 {'linear': 35.5468, 'inverse': None, 'log': 11.0527} pd False qpu 6.0712 elapsed 185.2
+cylinder 20 seed 4 {'linear': 27.2452, 'inverse': None, 'log': 6.7785} pd False qpu 6.1301 elapsed 231.2
+cylinder 20 seed 5 {'linear': 26.4076, 'inverse': None, 'log': 6.5916} pd False qpu 5.804 elapsed 277.1
+cylinder 20 seed 6 {'linear': 24.9789, 'inverse': None, 'log': 5.9177} pd False qpu 7.3318 elapsed 323.0
+cylinder 20 seed 7 {'linear': 29.8246, 'inverse': None, 'log': 8.8601} pd False qpu 5.9738 elapsed 368.9
+cylinder 20 seed 8 {'linear': 30.5834, 'inverse': None, 'log': 7.8527} pd False qpu 6.4906 elapsed 414.8
+cylinder 20 seed 9 {'linear': 28.0727, 'inverse': None, 'log': 9.1375} pd False qpu 6.7603 elapsed 460.6
+cylinder 20 seed 10 {'linear': 22.1985, 'inverse': None, 'log': 5.6578} pd False qpu 5.6662 elapsed 506.5
+cylinder 20 seed 11 {'linear': 32.345, 'inverse': None, 'log': 11.1413} pd False qpu 5.3772 elapsed 552.4
+cylinder 20 seed 12 {'linear': 26.5096, 'inverse': None, 'log': 8.9696} pd False qpu 4.8582 elapsed 598.3
+cylinder 20 seed 13 {'linear': 27.1084, 'inverse': None, 'log': 7.929} pd False qpu 5.0697 elapsed 644.1
+cylinder 20 seed 14 {'linear': 28.496, 'inverse': None, 'log': 7.991} pd False qpu 5.9149 elapsed 689.9
+cylinder 20 seed 15 {'linear': 26.0028, 'inverse': None, 'log': 6.7508} pd False qpu 6.0858 elapsed 735.8
+cylinder 20 seed 16 {'linear': 20.5165, 'inverse': None, 'log': 4.9471} pd False qpu 6.2083 elapsed 781.6
+cylinder 20 seed 17 {'linear': 23.4668, 'inverse': None, 'log': 5.122} pd False qpu 7.502 elapsed 827.5
+cylinder 20 seed 18 {'linear': 32.1541, 'inverse': None, 'log': 8.7501} pd False qpu 4.5596 elapsed 873.3
+cylinder 20 seed 19 {'linear': 26.0235, 'inverse': None, 'log': 7.3348} pd False qpu 7.7839 elapsed 919.2
+MEANS cylinder_20ns_conditional_q20_dt0.01 {'linear': 28.22, 'inverse': nan, 'log': 7.9192} PD 0 / 20 time 919.2
+Traceback (most recent call last):
+  File "/tmp/opencode/run_occcs_all.py", line 34, in <module>
+    ref = load_reference(bench, int(ta), seed=seed)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/iraitz/Documentos/Projects/CSSExperiments/src/css_experiments/data.py", line 40, in load_reference
+    corrs = np.load(p)["corrs"]
+            ^^^^^^^^^^
+  File "/home/iraitz/Documentos/Projects/CSSExperiments/.venv/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/iraitz/Documentos/Projects/CSSExperiments/data/correlations/mps/3ddimer_(3, 3, 3)_precision256/20ns/chi724/correlations_uppertriangular_20_seeds.npz'

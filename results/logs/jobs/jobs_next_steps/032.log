@@ -1,0 +1,22 @@
+$ uv run python scripts/run_occcs.py --bench dimer --ta 20 --dt 0.01 --bath conditional --q 20 --precision float64
+seed 0: linear 47.9961%, inverse nan%, log 27.8664%, PD False, QPU 4.144%, 30s
+seed 1: linear 53.9442%, inverse nan%, log 40.3728%, PD False, QPU 4.740%, 59s
+seed 2: linear 46.1903%, inverse nan%, log 22.3793%, PD False, QPU 3.698%, 87s
+seed 3: linear 51.2249%, inverse nan%, log 43.2387%, PD False, QPU 3.340%, 115s
+seed 4: linear 60.5797%, inverse nan%, log 37.9439%, PD False, QPU 5.702%, 143s
+seed 5: linear 59.5461%, inverse nan%, log 36.3569%, PD False, QPU 4.311%, 171s
+seed 6: linear 51.1420%, inverse nan%, log 29.8834%, PD False, QPU 5.202%, 199s
+seed 7: linear 58.3553%, inverse nan%, log 37.0213%, PD False, QPU 4.379%, 227s
+seed 8: linear 62.3652%, inverse nan%, log 37.5631%, PD False, QPU 4.493%, 252s
+seed 9: linear 49.1466%, inverse nan%, log 33.1713%, PD False, QPU 3.895%, 275s
+seed 10: linear 59.4042%, inverse nan%, log 37.7901%, PD False, QPU 4.207%, 298s
+seed 11: linear 52.5021%, inverse nan%, log 30.0945%, PD False, QPU 5.115%, 322s
+seed 12: linear 45.6589%, inverse nan%, log 45.7364%, PD False, QPU 4.021%, 346s
+seed 13: linear 41.1138%, inverse nan%, log 24.5416%, PD False, QPU 2.898%, 369s
+seed 14: linear 47.6887%, inverse 40.8200%, log 26.8338%, PD True, QPU 3.587%, 393s
+seed 15: linear 58.0751%, inverse nan%, log 36.1204%, PD False, QPU 3.696%, 417s
+seed 16: linear 50.2575%, inverse nan%, log 26.4513%, PD False, QPU 4.048%, 441s
+seed 17: linear 48.5878%, inverse nan%, log 21.0967%, PD False, QPU 3.810%, 465s
+seed 18: linear 54.9210%, inverse nan%, log 36.6674%, PD False, QPU 4.886%, 489s
+seed 19: linear 49.4532%, inverse nan%, log 33.6120%, PD False, QPU 5.257%, 512s
+MEAN linear 52.4076%, inverse 40.8200%, log 33.2371%, PD 1/20

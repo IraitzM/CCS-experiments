@@ -1,0 +1,21 @@
+seed 0: linear 1.6571%, inverse 0.2742%, log 0.3289%, PD True, QPU 4.283%, 38s
+seed 1: linear 2.4303%, inverse 0.7430%, log 0.5880%, PD True, QPU 4.731%, 75s
+seed 2: linear 2.3018%, inverse 0.4888%, log 0.4483%, PD True, QPU 4.954%, 111s
+seed 3: linear 2.4272%, inverse 0.7094%, log 0.5176%, PD True, QPU 4.688%, 157s
+seed 4: linear 2.1380%, inverse 0.3565%, log 0.4993%, PD True, QPU 5.433%, 209s
+seed 5: linear 2.0202%, inverse 0.3440%, log 0.3632%, PD True, QPU 5.227%, 257s
+seed 6: linear 1.5837%, inverse 0.2827%, log 0.3400%, PD True, QPU 4.774%, 299s
+seed 7: linear 1.8809%, inverse 0.3685%, log 0.4285%, PD True, QPU 4.660%, 350s
+seed 8: linear 2.2939%, inverse 0.5242%, log 0.5850%, PD True, QPU 4.493%, 402s
+seed 9: linear 2.0717%, inverse 0.4743%, log 0.4091%, PD True, QPU 3.910%, 448s
+seed 10: linear 1.8740%, inverse 0.3381%, log 0.4043%, PD True, QPU 3.599%, 492s
+seed 11: linear 3.3590%, inverse 0.5078%, log 0.6356%, PD True, QPU 4.030%, 549s
+seed 12: linear 1.6342%, inverse 0.4281%, log 0.3310%, PD True, QPU 3.220%, 621s
+seed 13: linear 1.8640%, inverse 0.3164%, log 0.3943%, PD True, QPU 4.307%, 674s
+seed 14: linear 1.9730%, inverse 0.4406%, log 0.3512%, PD True, QPU 3.929%, 733s
+seed 15: linear 2.2673%, inverse 0.4701%, log 0.4950%, PD True, QPU 4.047%, 797s
+seed 16: linear 1.2784%, inverse 0.2308%, log 0.2615%, PD True, QPU 4.650%, 867s
+seed 17: linear 1.5814%, inverse 0.2668%, log 0.2697%, PD True, QPU 5.124%, 937s
+seed 18: linear 2.1294%, inverse 0.3869%, log 0.4399%, PD True, QPU 4.104%, 1006s
+seed 19: linear 1.6364%, inverse 0.4333%, log 0.4236%, PD True, QPU 4.653%, 1086s
+MEAN linear 2.0201%, inverse 0.4192%, log 0.4257%, PD 20/20
