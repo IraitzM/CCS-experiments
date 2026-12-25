@@ -51,7 +51,7 @@ Since $H$ is linear in $g$ and $b$, every $S_n$ is a polynomial in them, $S_n = 
 **1. Global variational (Sels and Polkovnikov).** Choose the $\beta_k$ that minimise the action
 
 ```math
-\mathcal{S} = \operatorname{Tr}(G^2), \qquad G = \partial_s H + \frac{i}{\hbar} [\mathcal{A}, H] ,
+\mathcal{S} = \mathrm{Tr}(G^2), \qquad G = \partial_s H + \frac{i}{\hbar} [\mathcal{A}, H] ,
 ```
 
 which vanishes for the exact gauge potential. For $l$ orders this is an $l \times l$ linear system at each instant, with coefficients that are again polynomials in $(g, b)$. This is the default in `NestedCD`.
@@ -73,7 +73,7 @@ of the exact filter. They choose $p$ as the Chebyshev interpolant on $\Delta \le
 with $O_t$ the Hermitian strings. Minimising the same action gives the normal equations
 
 ```math
-\sum_u \operatorname{Tr}(C_t C_u)\, \alpha_u = -\operatorname{Tr}(C_t\, \partial_s H), \qquad C_t = i [O_t, H] = g\, C^X_t + b\, C^Z_t ,
+\sum_u \mathrm{Tr}(C_t C_u)\, \alpha_u = -\mathrm{Tr}(C_t\, \partial_s H), \qquad C_t = i [O_t, H] = g\, C^X_t + b\, C^Z_t ,
 ```
 
 whose matrix is quadratic in $(g, b)$, so all the Gram matrices are computed once per lattice. On a 12-spin slice this means about 30, 100 and 340 coefficients at orders 1, 2 and 3; on the full cylinder, 240, 1120 and 6256. The coefficients can now adapt to the local couplings, which vary in sign and size across a spin glass. `LocalCD` in `cd.py`.
