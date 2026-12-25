@@ -1,0 +1,19 @@
+# Python and uv
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# Zenodo data: fetched with scripts/download_data.py, not redistributed
+data/*
+!data/README.md
+
+# Editors and OS clutter
+.vscode/
+.idea/
+.DS_Store
+
+# Results
+results/*
