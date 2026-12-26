@@ -28,8 +28,8 @@ jobs:
         run: |
           uv run --only-dev ruff format --check .
           uv run --only-dev ruff check .
-      - name: Type check with pyrefly
+      - name: Type check with pyrefly (docs group too, for the figure scripts)
         run: |
-          uv sync
+          uv sync --group docs
           uv pip install --python .venv/bin/python --reinstall torch --index-url https://download.pytorch.org/whl/cpu
-          uv run pyrefly check
+          uv run --no-sync pyrefly check
