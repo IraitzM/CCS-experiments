@@ -18,3 +18,18 @@ jobs:
           uv pip install --python .venv/bin/python --reinstall torch --index-url https://download.pytorch.org/whl/cpu
       - name: Run tests (GPU tests skip themselves)
         run: uv run python -m unittest discover -s tests -t . -v
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Format and lint with ruff
+        run: |
+          uv run --only-dev ruff format --check .
+          uv run --only-dev ruff check .
+      - name: Type check with pyrefly
+        run: |
+          uv sync
+          uv pip install --python .venv/bin/python --reinstall torch --index-url https://download.pytorch.org/whl/cpu
+          uv run pyrefly check

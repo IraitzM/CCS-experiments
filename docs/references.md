@@ -1,6 +1,6 @@
 # References
 
-Previous: [Next steps](09-next-steps.md) · [Contents](README.md)
+Previous: [Conclusions](09-conclusions.md) · [Contents](README.md)
 
 ## The work reproduced
 
@@ -22,8 +22,8 @@ Previous: [Next steps](09-next-steps.md) · [Contents](README.md)
 ## Tools
 
 - [uv](https://docs.astral.sh/uv/) for Python environments, [PyTorch](https://pytorch.org/) for the GPU MPS and CD engines, NumPy and SciPy for everything else.
-- [SkyPilot](https://docs.skypilot.co/) on [Lambda](https://lambda.ai/) for the rented H100.
+- [SkyPilot](https://docs.skypilot.co/) on [Lambda](https://lambda.ai/) for the rented GPUs (H100, A6000 and RTX 6000).
 
 ---
 
-Previous: [Next steps](09-next-steps.md) · [Contents](README.md)
+Previous: [Conclusions](09-conclusions.md) · [Contents](README.md)

@@ -1,213 +1,174 @@
 """Overlapping-core CCS (OC-CCS) driver."""
+
 from __future__ import annotations
-import os
+
+import multiprocessing as mp
 import time
+from collections.abc import Callable, Iterable, Sequence
+
 import numpy as np
-from .lattices import Lattice, get_regions, region_weights
-from .core import evolve_core_isolated, load_schedule, gamma_beta
 
-_G = {}
+from .core import Edges, Schedule, evolve_core_isolated, gamma_beta
+from .core_conditional import evolve_core_conditional_cpu
+from .lattices import Lattice, core_problem, get_regions, weighted_regions
 
-
-def _worker_init(lattice: Lattice, ta: float, dt: float, sched, bath: str,
-                 q: int):
-    _G["lattice"] = lattice
-    _G["ta"] = ta
-    _G["dt"] = dt
-    _G["sched"] = sched
-    _G["bath"] = bath
-    _G["q"] = q
-    _G["nb"] = lattice.neighbours()
+LocalResult = tuple[list[int], np.ndarray, float]
+CoreTask = tuple[int, Edges, list, float, float, float, float, Schedule, str, str, str]
 
 
-def _sub_edges(lattice: Lattice, region, label_to_local):
-    sub = []
-    for a, b, J in lattice.edges:
-        if a in region and b in region:
-            sub.append((label_to_local[a], label_to_local[b], J))
-    return sub
+def _evolve_core(task: CoreTask) -> np.ndarray:
+    """Evolve one core on the chosen backend; a module-level function so pools can pickle it."""
+    n, edges, boundaries, gamma0, beta0, ta, dt, sched, bath, backend, precision = task
+    if backend == "gpu":
+        from .cuda_engine import evolve_core_gpu
 
-
-def _worker_task(region):
-    lattice = _G["lattice"]
-    labels = sorted(region)
-    l2i = {v: k for k, v in enumerate(labels)}
-    edges = _sub_edges(lattice, region, l2i)
-    sched = _G["sched"]
-    gamma0, beta0 = gamma_beta(0.0, sched)
-    if _G["bath"] == "isolated":
-        C = evolve_core_isolated(len(labels), edges, gamma0, beta0,
-                                 _G["ta"], _G["dt"], sched)
-        return labels, C
-    else:
-        from .core_conditional import evolve_core_conditional_cpu
-        # identify boundary spins and their couplings to core spins
-        nb = _G["nb"]
-        boundary = {}
-        for v in labels:
-            li = l2i[v]
-            for b, J in nb[v].items():
-                if b not in region:
-                    boundary.setdefault(b, []).append((li, float(J)))
-        C = evolve_core_conditional_cpu(len(labels), edges, list(boundary.values()),
-                                        gamma0, beta0, _G["ta"], _G["dt"], sched)
-        return labels, C
-
-
-def reconstruct(C_local_list, weights, n: int, method: str,
-                tol_pd: float = 1e-10):
-    """Combine local correlation matrices with inclusion-exclusion weights."""
-    if method == "linear":
-        C = np.zeros((n, n))
-        for (labels, CR), w in zip(C_local_list, weights):
-            idx = np.array(labels)
-            C[np.ix_(idx, idx)] += w * CR
-        return C, True
-    if method == "inverse":
-        K = np.zeros((n, n))
-        for (labels, CR), w in zip(C_local_list, weights):
-            ev = np.linalg.eigvalsh(CR)
-            if ev.min() <= tol_pd:
-                return None, False
-            idx = np.array(labels)
-            K[np.ix_(idx, idx)] += w * np.linalg.inv(CR)
-        ev = np.linalg.eigvalsh(K)
-        if ev.min() <= tol_pd:
-            return None, False
-        M = np.linalg.inv(K)
-        d = np.sqrt(np.diag(M))
-        return M / np.outer(d, d), True
-    if method == "log":
-        L = np.zeros((n, n))
-        for (labels, CR), w in zip(C_local_list, weights):
-            ev, V = np.linalg.eigh(CR)
-            if ev.min() <= tol_pd:
-                return None, False
-            logC = (V * np.log(ev)) @ V.T
-            idx = np.array(labels)
-            L[np.ix_(idx, idx)] += w * logC
-        ev, V = np.linalg.eigh(L)
-        F = (V * np.exp(ev)) @ V.T
-        d = np.sqrt(np.diag(F))
-        return F / np.outer(d, d), True
-    raise ValueError(method)
-
-
-def compute_local_matrices(lattice: Lattice, ta: float, dt: float, sched,
-                           bath: str, q: int, n_workers: int = None,
-                           verbose: bool = False):
-    regions = get_regions(lattice.name, q)
-    w = region_weights(regions)
-    tasks = [(r, w[r]) for r in regions if abs(w[r]) > 1e-12]
-    # larger regions first for better load balancing
-    tasks.sort(key=lambda x: -len(x[0]))
-    results = []
-    t0 = time.time()
-    if n_workers is None:
-        n_workers = min(os.cpu_count() or 1, 16)
-    if n_workers <= 1:
-        _worker_init(lattice, ta, dt, sched, bath, q)
-        for r, wr in tasks:
-            labels, C = _worker_task(r)
-            results.append((labels, C, wr))
-    else:
-        import multiprocessing as mp
-        ctx = mp.get_context("fork")
-        with ctx.Pool(n_workers, initializer=_worker_init,
-                      initargs=(lattice, ta, dt, sched, bath, q)) as pool:
-            for i, (labels, C) in enumerate(pool.imap(_worker_task,
-                    [r for r, _ in tasks], chunksize=1)):
-                results.append((labels, C, tasks[i][1]))
-                if verbose and (i + 1) % 50 == 0:
-                    print(f"  {i+1}/{len(tasks)} cores  {time.time()-t0:.1f}s",
-                          flush=True)
-    if verbose:
-        print(f"  simulated {len(tasks)} cores in {time.time()-t0:.1f}s")
-    return results
-
-
-
-
-def _prepare_core(lattice: Lattice, region, nb, bath: str):
-    labels = sorted(region)
-    l2i = {v: k for k, v in enumerate(labels)}
-    edges = []
-    for a, b, J in lattice.edges:
-        if a in region and b in region:
-            edges.append((l2i[a], l2i[b], J))
+        return evolve_core_gpu(
+            n, edges, boundaries, gamma0, beta0, ta, dt, sched, precision=precision
+        )
     if bath == "isolated":
-        boundaries = []
-    else:
-        bdict = {}
-        for v in labels:
-            for u, J in nb[v].items():
-                if u not in region:
-                    bdict.setdefault(u, []).append((l2i[v], float(J)))
-        boundaries = list(bdict.values())
-    return labels, edges, boundaries
+        return evolve_core_isolated(n, edges, gamma0, beta0, ta, dt, sched)
+    return evolve_core_conditional_cpu(n, edges, boundaries, gamma0, beta0, ta, dt, sched)
 
 
-def compute_local_matrices_gpu(lattice: Lattice, ta: float, dt: float, sched,
-                               bath: str, q: int, verbose: bool = False,
-                               precision: str = "float32", mixed_threshold: int = None):
-    """Run all coherent-core evolutions sequentially on the GPU.
+def compute_local_matrices(
+    lattice: Lattice,
+    ta: float,
+    dt: float,
+    sched: Schedule,
+    bath: str,
+    q: int,
+    backend: str = "gpu",
+    precision: str = "float32",
+    mixed_threshold: int | None = None,
+    n_workers: int = 1,
+    verbose: bool = False,
+) -> list[LocalResult]:
+    """Evolve every weighted coherent core; return ``(labels, C_local, weight)`` per core.
 
-    With ``mixed_threshold`` set, cores smaller than it run in float64 and the rest in
+    The GPU backend runs the cores one after another in ``precision``. With
+    ``mixed_threshold`` set, cores smaller than it run in float64 and the rest in
     float32. The paper does the same, with small cores on the CPU in double precision
     and cores of at least 15 (7 ns) or 18 (20 ns) spins on the GPU in single precision.
+    The CPU backend ignores the precision options, runs in float64 and can use
+    ``n_workers`` processes.
     """
-    from .cuda_engine import evolve_core_gpu
-    from .core import gamma_beta
-    from .core_conditional import evolve_core_conditional_cpu
-    regions = get_regions(lattice.name, q)
-    w = region_weights(regions)
-    tasks = [(r, w[r]) for r in regions if abs(w[r]) > 1e-12]
-    tasks.sort(key=lambda x: (-len(x[0]), sorted(x[0])))
-    nb = lattice.neighbours()
+    tasks = weighted_regions(get_regions(lattice.name, q))
+    nb = None if bath == "isolated" else lattice.neighbours()
     gamma0, beta0 = gamma_beta(0.0, sched)
-    results = []
-    t0 = time.time()
-    for i, (region, wr) in enumerate(tasks):
-        labels, edges, boundaries = _prepare_core(lattice, region, nb, bath)
+    jobs, labels_of = [], []
+    for region, _ in tasks:
+        labels, edges, boundaries = core_problem(lattice, region, nb)
         prec = precision
         if mixed_threshold is not None:
             prec = "float64" if len(labels) < mixed_threshold else "float32"
-        C = evolve_core_gpu(len(labels), edges, boundaries, gamma0, beta0,
-                            ta, dt, sched, precision=prec)
-        results.append((labels, C, wr))
+        jobs.append(
+            (len(labels), edges, boundaries, gamma0, beta0, ta, dt, sched, bath, backend, prec)
+        )
+        labels_of.append(labels)
+    t0 = time.time()
+    if backend == "cpu" and n_workers > 1:
+        with mp.get_context("fork").Pool(n_workers) as pool:
+            mats = _progress(pool.imap(_evolve_core, jobs), len(jobs), t0, verbose)
+    else:
+        mats = _progress(map(_evolve_core, jobs), len(jobs), t0, verbose)
+    return [(lab, C, w) for lab, C, (_, w) in zip(labels_of, mats, tasks, strict=True)]
+
+
+def _progress(results: Iterable[np.ndarray], total: int, t0: float, verbose: bool) -> list:
+    """Collect core results, printing a progress line every 50 cores when verbose."""
+    out = []
+    for i, C in enumerate(results):
+        out.append(C)
         if verbose and (i + 1) % 50 == 0:
-            print(f"  {i+1}/{len(tasks)} cores  {time.time()-t0:.1f}s", flush=True)
+            print(f"  {i + 1}/{total} cores  {time.time() - t0:.1f}s", flush=True)
     if verbose:
-        print(f"  simulated {len(tasks)} cores in {time.time()-t0:.1f}s", flush=True)
-    return results
-
-
-def analyze(lattice: Lattice, results, methods=("linear", "inverse", "log")):
-    C_local = [(labels, C) for labels, C, _ in results]
-    weights = [w for _, _, w in results]
-    out = {}
-    for m in methods:
-        C, ok = reconstruct(C_local, weights, lattice.n, m)
-        out[m] = (C, ok)
+        print(f"  simulated {total} cores in {time.time() - t0:.1f}s", flush=True)
     return out
 
 
-def pair_vector(C, iu=None):
-    if iu is None:
-        iu = np.triu_indices(C.shape[0], 1)
-    return C[iu]
+def _combine(
+    local: Sequence[tuple[list[int], np.ndarray]],
+    weights: Sequence[float],
+    n: int,
+    transform: Callable[[np.ndarray], np.ndarray | None],
+) -> np.ndarray | None:
+    """Weighted sum of ``transform(C_R)`` embedded in ``n x n``; None if any transform fails."""
+    K = np.zeros((n, n))
+    for (labels, CR), w in zip(local, weights, strict=True):
+        T = transform(CR)
+        if T is None:
+            return None
+        idx = np.array(labels)
+        K[np.ix_(idx, idx)] += w * T
+    return K
 
 
-def relative_error(C_pred, C_ref):
+def _unit_diagonal(M: np.ndarray) -> np.ndarray:
+    """Rescale a positive matrix so that its diagonal is one."""
+    d = np.sqrt(np.diag(M))
+    return M / np.outer(d, d)
+
+
+def reconstruct(
+    C_local_list: Sequence[tuple[list[int], np.ndarray]],
+    weights: Sequence[float],
+    n: int,
+    method: str,
+    tol_pd: float = 1e-10,
+) -> tuple[np.ndarray | None, bool]:
+    """Combine local correlation matrices with inclusion-exclusion weights.
+
+    ``method`` is "linear" (sum of matrices), "inverse" (sum of inverses) or "log"
+    (sum of matrix logarithms). Returns ``(C, ok)``; the last two need every matrix
+    positive definite and return ``(None, False)`` otherwise.
+    """
+
+    def inverse(C: np.ndarray) -> np.ndarray | None:
+        """Matrix inverse, or None if C is not positive definite."""
+        return None if np.linalg.eigvalsh(C).min() <= tol_pd else np.linalg.inv(C)
+
+    def log(C: np.ndarray) -> np.ndarray | None:
+        """Matrix logarithm, or None if C is not positive definite."""
+        ev, V = np.linalg.eigh(C)
+        return None if ev.min() <= tol_pd else (V * np.log(ev)) @ V.T
+
+    if method == "linear":
+        return _combine(C_local_list, weights, n, lambda C: C), True
+    if method == "inverse":
+        K = _combine(C_local_list, weights, n, inverse)
+        if K is None or np.linalg.eigvalsh(K).min() <= tol_pd:
+            return None, False
+        return _unit_diagonal(np.linalg.inv(K)), True
+    if method == "log":
+        L = _combine(C_local_list, weights, n, log)
+        if L is None:
+            return None, False
+        ev, V = np.linalg.eigh(L)
+        return _unit_diagonal((V * np.exp(ev)) @ V.T), True
+    raise ValueError(method)
+
+
+def analyze(
+    lattice: Lattice, results: Sequence[LocalResult], methods=("linear", "inverse", "log")
+) -> dict[str, tuple[np.ndarray | None, bool]]:
+    """Reconstruct the full correlation matrix with each method."""
+    C_local = [(labels, C) for labels, C, _ in results]
+    weights = [w for _, _, w in results]
+    return {m: reconstruct(C_local, weights, lattice.n, m) for m in methods}
+
+
+def _upper(C: np.ndarray) -> np.ndarray:
+    """Upper triangle of a matrix, or the flattened input if it is already a vector."""
+    C = np.asarray(C)
+    return C[np.triu_indices(C.shape[0], 1)] if C.ndim == 2 else C.ravel()
+
+
+def relative_error(C_pred: np.ndarray, C_ref: np.ndarray) -> float:
     """Relative correlation error for a matrix or upper-triangular vector."""
-    if C_pred.ndim == 2:
-        iu = np.triu_indices(C_pred.shape[0], 1)
-        a = C_pred[iu]
-    else:
-        a = np.asarray(C_pred).ravel()
-    if C_ref.ndim == 2:
-        iu = np.triu_indices(C_ref.shape[0], 1)
-        b = C_ref[iu]
-    else:
-        b = np.asarray(C_ref).ravel()
-    return float(np.sqrt(np.sum((a - b) ** 2) / np.sum(b ** 2)))
+    a, b = _upper(C_pred), _upper(C_ref)
+    return float(np.sqrt(np.sum((a - b) ** 2) / np.sum(b**2)))
+
+
+def relative_distance(a: np.ndarray, b: np.ndarray, ref: np.ndarray) -> float:
+    """Distance between two correlation sets in percent of the reference norm."""
+    return float(100 * np.linalg.norm(_upper(a) - _upper(b)) / np.linalg.norm(_upper(ref)))

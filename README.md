@@ -16,10 +16,10 @@ A D-Wave annealer runs a 50 to 64 spin glass for 2, 7 or 20 ns, and we measure t
 |---|---|---|
 | OC-CCS, all five benchmarks (Table 3) | best 0.316% (cylinder 2 ns) | 0.316%. All 12 errors agree to within 0.001 percentage points, and the PD counts match, with the paper's mix of single and double precision ([details](docs/03-oc-ccs-results.md)) |
 | MPS-CCS at $\chi = 128$, cylinder 2 / 7 / 20 ns | 11.50% / 5.22% / 1.05% | **10.12% / 6.23% / 0.71%** in float64 on an H100 ([details](docs/04-mps-ccs-results.md)) |
-| MPS-CCS at $\chi = 128$, diamond / dimer 20 ns | 1.67% / 1.23% | **7.07% / 1.15%**. The diamond block partition is our own; $\chi = 256$ brings it to 1.8% |
-| Counterdiabatic driving (our extension) | | On the full 64-spin cylinder at 2 ns, third-order CD cuts the residual energy by 2.0× with one global coefficient per order and by 3.2× with per-string coefficients ([details](docs/07-cd-results.md)) |
+| MPS-CCS at $\chi = 128$, diamond / dimer 20 ns | 1.67% / 1.23% | **7.07% / 1.15%**. The diamond block partition is our own; $\chi = 256$ brings it to 2.5% over five seeds |
+| Counterdiabatic driving (our extension) | | On the full 64-spin cylinder at 2 ns, third-order CD cuts the residual energy by 2.0× with one global coefficient per order and by 3.2× with per-string coefficients. CD lowers the entanglement only slightly, so it doesn't make the anneal cheaper to simulate ([details](docs/07-cd-results.md)) |
 
-Errors are the mean relative correlation error $\epsilon_C$ against the high bond dimension MPS reference. Two numerical lessons are worth knowing before you rerun anything: our MPS-CCS needs float64 at 7 and 20 ns, and at 20 ns the paper's time grid sets an error floor of about 0.5 to 1% ([details](docs/05-validation.md)).
+Errors are the mean relative correlation error $\epsilon_C$ against the high bond dimension MPS reference. Four numerical lessons are worth knowing before you rerun anything. In single precision, PyTorch's default GPU SVD is too inaccurate for long MPS-CCS runs, so the code now picks a different cuSOLVER driver. At 20 ns, getting below about 0.5% needs both a finer time grid than the paper's and $\chi \ge 256$; either one alone gains little. At 2 ns the reference itself is uncertain by about 0.4%. And a full error budget over five seeds shows that truncation dominates at 2 and 7 ns and on the diamond, where MPS-CCS at $\chi = 128$ is as far from the reference as the QPU is, while $\chi = 256$ is two to three times closer ([details](docs/05-validation.md)).
 
 <p align="center">
   <img src="docs/figures/cd_terms.svg" alt="What counterdiabatic driving adds: the bare anneal has X on every spin and ZZ on every bond; CD adds YZ pairs at first order, three-spin strings at second order and strings of up to five or six spins at third order; inside a coherent core, strings that cross the core edge are dropped" width="900">
@@ -39,9 +39,9 @@ The [documentation](docs/README.md) reads front to back as one story:
 6. [Counterdiabatic driving: the ideas](docs/06-cd-theory.md)
 7. [Counterdiabatic driving: the results](docs/07-cd-results.md)
 8. [Running everything](docs/08-running.md)
-9. [Next steps](docs/09-next-steps.md)
+9. [Conclusions](docs/09-conclusions.md)
 
-and a [list of references](docs/references.md).
+and a [list of references](docs/references.md). Open questions and the pending steps to extend the work are in [docs/research/next-steps.md](docs/research/next-steps.md).
 
 ## Quick start
 
@@ -50,11 +50,12 @@ Dependencies are managed with [uv](https://docs.astral.sh/uv/). The GPU paths ne
 ```bash
 uv sync
 uv run python scripts/download_data.py           # benchmark data from Zenodo, see data/README.md
-uv run python -m unittest discover -s tests -t .  # 13 tests, no data needed
+uv run python -m unittest discover -s tests -t .  # 16 tests, no data needed
+uv run ruff check . && uv run pyrefly check           # lint and type check, as in CI
 
 # OC-CCS, cylinder 2 ns, 20 seeds (about 90 s on a laptop GPU)
 uv run python scripts/run_occcs.py --bench cylinder --ta 2 --dt 0.005 --bath isolated --q 16
-# MPS-CCS, one seed (about 4 min in float32 on a laptop GPU; use float64 at 7 and 20 ns)
+# MPS-CCS, one seed (about 4 min in float32 on a laptop GPU)
 uv run python scripts/run_mps_ccs.py --bench cylinder --ta 2 --chi 128 --seeds 0 --backend gpu
 ```
 
@@ -68,10 +69,11 @@ uv run python scripts/run_mps_ccs.py --bench cylinder --ta 2 --chi 128 --seeds 0
 | `src/css_experiments/cuda_engine.py`, `csrc/ccs_kernels.cu` | fused CUDA kernels for core evolution, float32 or float64, with conditional baths |
 | `src/css_experiments/core.py`, `core_conditional.py` | CPU reference evolution for single cores |
 | `src/css_experiments/lattices.py` | geometries, region enumeration, inclusion-exclusion weights |
-| `src/css_experiments/mps_ccs.py` | MPS-CCS on the CPU: partitions, block order, stars, time grid |
-| `src/css_experiments/mps_ccs_torch.py` | MPS-CCS on the GPU with PyTorch, complex64 or complex128 |
+| `src/css_experiments/mps_ccs.py` | MPS-CCS set-up: partitions, block order, stars, block operators, time grid |
+| `src/css_experiments/mps_ccs_torch.py` | the MPS-CCS engine in PyTorch, on a CUDA GPU or the CPU, complex64 or complex128 |
 | `src/css_experiments/cd.py` | counterdiabatic terms (global, Chebyshev, per-string) and an exact small-system simulator with Floquet modulation |
 | `src/css_experiments/occcs_cd.py` | OC-CCS with CD terms inside the cores, and exact cylinder ground energies |
+| `src/css_experiments/mps_ccs_cd.py` | MPS-CCS with the CD strings inside the evolution |
 | `src/css_experiments/data.py` | loaders for the Zenodo data |
 | `scripts/` | command-line drivers, data download, sweeps, CD studies, a GPU job queue, the doc figures |
 | `sky/` | SkyPilot tasks for Lambda GPUs and the job lists we ran |

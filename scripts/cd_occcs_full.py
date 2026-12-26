@@ -7,43 +7,47 @@ MPS reference, which cross-checks this engine against the Table 3 reproduction.
 
     uv run python scripts/cd_occcs_full.py --q 12 --seeds 0 1 2 3 4
 """
-import argparse, json, time
+
+import argparse
+import json
+import time
 from pathlib import Path
-import numpy as np
-from css_experiments.cd import NestedCD, LocalCD
-from css_experiments.occcs_cd import compute_local_matrices_cd, cylinder_ground_energy
-from css_experiments.occcs import reconstruct, relative_error
-from css_experiments.core import load_schedule
-from css_experiments.data import DATA, load_lattice, load_reference
+from typing import Any
+
+from css_experiments.cd import build_cd
+from css_experiments.data import load_adv1, load_lattice, load_reference
 from css_experiments.lattices import cylinder_regions
+from css_experiments.occcs import reconstruct, relative_error
+from css_experiments.occcs_cd import compute_local_matrices_cd, cylinder_ground_energy
 
-VARIANTS = {
-    "bare": lambda lat: (None, 1),
-    "var-1": lambda lat: (NestedCD(lat.n, lat.edges, order=1), 1),
-    "var-3": lambda lat: (NestedCD(lat.n, lat.edges, order=3), 1),
-    "local-1": lambda lat: (LocalCD(lat.n, lat.edges, order=1), 1),
-    "local-2": lambda lat: (LocalCD(lat.n, lat.edges, order=2), 4),
-    "local-3": lambda lat: (LocalCD(lat.n, lat.edges, order=3), 4),
-}
+VARIANTS = ["bare", "var-1", "var-3", "local-1", "local-2", "local-3"]
+# CD weights of the large per-string expansions are evaluated every 4th step
+WEIGHT_STRIDE = {"local-2": 4, "local-3": 4}
 
 
-def main():
+def done_runs(path: Path) -> set[tuple]:
+    """(seed, variant, q, ta) of the rows already in the output file."""
+    if not path.exists():
+        return set()
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return {(r["seed"], r["variant"], r["q"], r["ta"]) for r in rows}
+
+
+def main() -> None:
+    """Run every missing (seed, variant) pair and append one JSON row per run."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--q", type=int, default=12)
     ap.add_argument("--ta", type=float, default=2.0)
     ap.add_argument("--dt", type=float, default=0.005)
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
-    ap.add_argument("--variants", nargs="+", default=list(VARIANTS))
+    ap.add_argument("--variants", nargs="+", default=VARIANTS)
     ap.add_argument("--out", default="results/cd/occcs_cylinder.jsonl")
     a = ap.parse_args()
-    sched = load_schedule(str(DATA / "ADV1.csv"))
+    sched = load_adv1()
     regions = cylinder_regions(a.q)
-    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    done = set()
-    if Path(a.out).exists():
-        for l in open(a.out):
-            r = json.loads(l)
-            done.add((r["seed"], r["variant"], r["q"], r["ta"]))
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    done = done_runs(out)
     for seed in a.seeds:
         lat = load_lattice("cylinder", seed)
         e0 = cylinder_ground_energy(lat)
@@ -51,22 +55,32 @@ def main():
             if (seed, name, a.q, a.ta) in done:
                 continue
             t0 = time.time()
-            cd, stride = VARIANTS[name](lat)
-            res = compute_local_matrices_cd(lat, regions, a.ta, a.dt, sched, cd=cd,
-                                            weight_stride=stride)
-            row = dict(seed=seed, variant=name, q=a.q, ta=a.ta, e0=e0,
-                       nterms=getattr(cd, "nterms", None), time=time.time() - t0)
+            cd = build_cd(name, lat.n, lat.edges)
+            res = compute_local_matrices_cd(
+                lat, regions, a.ta, a.dt, sched, cd=cd, weight_stride=WEIGHT_STRIDE.get(name, 1)
+            )
+            row: dict[str, Any] = {
+                "seed": seed,
+                "variant": name,
+                "q": a.q,
+                "ta": a.ta,
+                "e0": e0,
+                "nterms": getattr(cd, "nterms", None),
+                "time": time.time() - t0,
+            }
             for m in ("inverse", "log", "linear"):
-                C, ok = reconstruct([(l, c) for l, c, _ in res], [w for *_, w in res], lat.n, m)
+                C, ok = reconstruct([(lab, c) for lab, c, _ in res], [w for *_, w in res], lat.n, m)
                 if C is None:
                     row[m] = None
                     continue
-                E = float(sum(J * C[int(i), int(j)] for i, j, J in lat.edges))
-                row[m] = dict(energy=E, resid=(E - e0) / abs(e0), pd=bool(ok))
+                E = lat.energy(C)
+                rec = {"energy": E, "resid": (E - e0) / abs(e0), "pd": ok}
                 if name == "bare" and a.ta in (2.0, 7.0, 20.0):
-                    row[m]["err_vs_mps"] = 100 * relative_error(C, load_reference("cylinder", int(a.ta), seed))
+                    ref = load_reference("cylinder", int(a.ta), seed)
+                    rec["err_vs_mps"] = 100 * relative_error(C, ref)
+                row[m] = rec
             print(json.dumps(row), flush=True)
-            with open(a.out, "a") as f:
+            with out.open("a") as f:
                 f.write(json.dumps(row) + "\n")
 
 

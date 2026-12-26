@@ -118,13 +118,36 @@ Third-order per-string CD is the best variant on the full lattice too: it brings
 
 ## Does CD make simulation cheaper?
 
-Not really. Global CD lowers the peak entanglement by 0.3 to 0.5 bits and per-string CD by up to 1.3 bits, which would allow at most a 2.5 times smaller bond dimension. But the CD strings reach 5 or 6 spins, against 2 for the bare couplings, so every MPS star or OC-CCS core gets more expensive. In OC-CCS a third-order global run costs about five times a bare one.
+On 12-spin slices, global CD lowers the peak entanglement by 0.3 to 0.5 bits and per-string CD by up to 1.3 bits. To see whether that survives at full size, MPS-CCS now runs with the CD strings inside the evolution (`src/css_experiments/mps_ccs_cd.py`). A Hermitian Pauli string $Q$ with $Q^2 = I$ evolves as $e^{-iaQ} = \cos a\, I - i \sin a\, Q$, a sum of two product operators, which is exactly the shape of a star. So strings across blocks reuse the star machinery and strings inside one block become local matrices. Half of the CD strings go before the couplings and half after, in reverse order, which keeps the splitting second order in the time step. `tests/test_mps_ccs_cd.py` checks this against exact evolution on 8 spins.
+
+We then ran the 64-spin cylinder at 2 ns at $\chi$ = 32, 64 and 128 with five seeds, plus $\chi = 256$ for first-order per-string CD (two seeds) and $\chi$ = 32 and 64 for second-order per-string CD (three seeds), on Lambda (`sky/jobs_cd_part*.txt`, `scripts/cd_mps_study.py`):
+
+![Entanglement and chi convergence with CD](figures/cd_mps_ladder.svg)
+
+*Left: the largest bond entropy reached during the anneal. Right: how much the correlations change when $\chi$ doubles, in percent of the reference norm. Points are means over seeds and whiskers are one standard deviation. The bare point at $\chi = 128$ on the right uses the $\chi = 128$ and 256 runs of the [error budget](05-validation.md).*
+
+| | $\chi$ | Residual energy | Peak entropy (bits) | Change to $2\chi$ | Run time |
+|---|---|---|---|---|---|
+| bare | 128 | 0.447 | 5.90 | 8.8% | 860 s |
+| global variational, order 1 | 128 | 0.352 | 5.60 | | 3650 s |
+| per-string, order 1 | 128 | 0.300 | 5.48 | 6.3% | 3650 s |
+| bare | 64 | 0.423 | 5.35 | 18.3% | 600 s |
+| per-string, order 2 | 64 | 0.186 | 4.77 | | 14150 s |
+
+(Run times are on a shared A6000, with 12 jobs per GPU.) The answer is the same as on the small slices: CD lowers the entanglement, but not by enough to pay for itself.
+
+- **The entanglement drops, modestly.** At $\chi = 128$, first-order CD lowers the peak entropy by 0.3 to 0.4 bits, and at $\chi = 64$ second-order per-string CD lowers it by 0.6 bits. At $\chi = 32$ every variant sits near the ceiling and the difference is below 0.2 bits.
+- **Truncation still costs about as much.** Doubling $\chi$ from 128 moves the correlations by 6.3% with per-string CD against 8.8% bare, and by 15 to 17% against 18% from $\chi = 64$. CD runs converge a little faster in $\chi$, but every variant still needs $\chi \ge 256$ for errors of a few percent at 2 ns.
+- **Each step costs more.** First-order CD adds 240 strings to the 120 couplings and makes a run 4 to 6 times slower, and second-order per-string CD (1120 strings, up to 3 spins each) 24 to 35 times slower. That is far more than the less than a doubling of $\chi$ the lower entanglement would save.
+- **Low $\chi$ biases the energy down.** The residual energy grows with $\chi$ for every variant (0.398, 0.423 and 0.447 bare at $\chi$ = 32, 64 and 128) and approaches what OC-CCS with $q = 12$ gives on the same five seeds (0.455 bare, 0.354 global and 0.301 per-string, order 1). So low-$\chi$ MPS makes any anneal look better than it is. The CD gain itself is stable: at every $\chi$, first-order per-string CD cuts the residual energy by about a third, as OC-CCS also finds.
+
+So pure CD does not make these anneals easy to simulate with coherent cores: it makes them better and only slightly less entangled. The next question is what happens with system size and CD order at a fixed target error, as planned in [direction 1](research/plan.md).
 
 ## What we take from it
 
 - CD is worth it for fast anneals: at 2 ns it cuts the distance to the ground state of a 64-spin spin glass by a factor of 2 to 3, with terms that act on at most six spins.
 - Giving each Pauli string its own coefficient is the most effective choice we tried, and it stays cheap to compute because all the matrices are precomputed once.
-- The obstacle is hardware, not physics. The useful terms contain $Y$ operators, and producing them from the existing $X$ and $Z$ controls needs modulation at tens of GHz. [Next steps](09-next-steps.md) lists what we'd try.
+- The obstacle is hardware, not physics. The useful terms contain $Y$ operators, and producing them from the existing $X$ and $Z$ controls needs modulation at tens of GHz. The [pending steps](research/next-steps.md) list what we'd try.
 
 ## Reproduce
 
@@ -134,6 +157,8 @@ uv run python scripts/cd_summary.py results/cd/small_study_n12.json
 uv run python scripts/cd_variants_study.py --workers 9      # ~45 min on 9 CPU cores
 uv run python scripts/cd_occcs_full.py --q 12               # ~55 min on a laptop GPU
 uv run python scripts/cd_variants_summary.py                # writes results/cd/variants.md
+uv run python scripts/cd_mps_study.py --bench cylinder --ta 2 --chi 128 --variant local-1 --seed 0   # one point of the chi ladder, ~1 h on a GPU
+uv run --group docs python scripts/cd_mps_figure.py         # figure and results/cd/mps_ladder.md
 ```
 
 ---

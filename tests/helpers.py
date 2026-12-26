@@ -1,5 +1,7 @@
 """Small synthetic problems so the tests don't need the Zenodo data."""
+
 import numpy as np
+
 from css_experiments.lattices import Lattice
 
 
@@ -14,5 +16,5 @@ def ring_lattice(n=8, seed=0):
     rng = np.random.default_rng(seed)
     edges = [(k, (k + 1) % n) for k in range(n)] + [(0, n // 2), (1, n // 2 + 2)]
     J = np.round(rng.uniform(-1, 1, len(edges)) * 256) / 256
-    i, j = map(np.array, zip(*edges))
+    i, j = map(np.array, zip(*edges, strict=True))
     return Lattice("synthetic", n, i.astype(int), j.astype(int), J.astype(float))

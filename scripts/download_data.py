@@ -15,6 +15,7 @@ Zenodo sometimes answers scripted requests with 403. If that happens, download
 the three zips in a browser from https://doi.org/10.5281/zenodo.14063693 and
 use --from-dir.
 """
+
 import argparse
 import shutil
 import sys
@@ -28,7 +29,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEDULE = "src/quenchlib/schedules/ADV1.csv"
 
 
-def fetch(name, dest):
+def fetch(name: str, dest: Path) -> None:
+    """Download one file of the Zenodo record."""
     url = f"https://zenodo.org/records/{RECORD}/files/{name}?download=1"
     print(f"downloading {url}", flush=True)
     req = urllib.request.Request(url, headers={"User-Agent": "css-experiments-data-fetch"})
@@ -36,16 +38,20 @@ def fetch(name, dest):
         shutil.copyfileobj(r, f)
 
 
-def extract(zpath, out, top):
+def extract(zpath: Path, out: Path, top: str) -> None:
     """Extract members under ``top/`` into ``out/top``, skipping macOS clutter."""
     with zipfile.ZipFile(zpath) as z:
-        members = [m for m in z.namelist()
-                   if m.startswith(top + "/") and ".DS_Store" not in m and "__MACOSX" not in m]
+        members = [
+            m
+            for m in z.namelist()
+            if m.startswith(top + "/") and ".DS_Store" not in m and "__MACOSX" not in m
+        ]
         z.extractall(out, members)
     print(f"  {zpath.name}: {len(members)} entries -> {out / top}")
 
 
-def main():
+def main() -> None:
+    """Fetch the zips if needed and unpack the parts we use."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--from-dir", type=Path, help="folder that already holds the three zips")
     ap.add_argument("--out", type=Path, default=ROOT / "data")
@@ -59,9 +65,11 @@ def main():
                 sys.exit(f"{name} not found in {src}")
             try:
                 fetch(name, src / name)
-            except Exception as e:  # noqa: BLE001
-                sys.exit(f"download failed ({e}). Fetch the zips in a browser from "
-                         "https://doi.org/10.5281/zenodo.14063693 and rerun with --from-dir.")
+            except Exception as e:
+                sys.exit(
+                    f"download failed ({e}). Fetch the zips in a browser from "
+                    "https://doi.org/10.5281/zenodo.14063693 and rerun with --from-dir."
+                )
     extract(src / "instances.zip", a.out, "instances")
     extract(src / "correlations.zip", a.out, "correlations")
     with zipfile.ZipFile(src / "src.zip") as z:

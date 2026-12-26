@@ -1,5 +1,5 @@
 # SkyPilot task: run a jobs file (one command per line) on a rented Lambda GPU.
-#   sky launch -c ccs sky/queue.yaml --env JOBS=sky/jobs_f64_tables.txt --env WORKERS=10
+#   sky launch -c ccs sky/queue.yaml --env JOBS=sky/jobs_budget.txt --env WORKERS=24
 #   sky logs ccs                                              # queue progress
 #   sky rsync-down ccs '~/sky_workdir/results/' results/      # pull results at any time
 #   sky down ccs                                              # stop paying
@@ -19,8 +19,10 @@ file_mounts:
 envs:
   UV_NO_SYNC: "1"
   CSS_DATA: ~/ccs-data
-  JOBS: sky/jobs_f64_tables.txt
-  WORKERS: "8"
+  JOBS: sky/jobs_budget.txt
+  # One worker per vCPU keeps the GPU busy with float32 jobs (an H100 PCIe node has 26 vCPUs).
+  WORKERS: "24"
+  THREADS: "1"
 
 setup: |
   curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -36,4 +38,4 @@ run: |
   # Many small jobs share one GPU: the MPS daemon lets their kernels run side by side
   # instead of time-slicing whole contexts (which made each job several times slower).
   nvidia-cuda-mps-control -d 2>/dev/null || true
-  uv run python scripts/job_queue.py $JOBS --workers $WORKERS
+  uv run python scripts/job_queue.py $JOBS --workers $WORKERS --threads $THREADS

@@ -61,8 +61,8 @@ The two methods hit different walls.
 | What grows | core size $q$ | bond dimension $\chi$ |
 | Memory | one state of $2^q$ complex amplitudes per core: in float32, $q = 20$ is 8 MiB, $q = 24$ is 128 MiB, $q = 30$ is 8 GiB | tensors of $\chi^2 d$ amplitudes. A star briefly doubles the bond, so the largest SVD is about $(2 \chi d) \times (2 \chi)$. $\chi = 128$ needs tens of MiB, $\chi = 1024$ a few GiB |
 | Time | $2^q \times$ steps $\times$ cores. $q = 20$ on the cylinder takes 45 s per instance on a laptop RTX 4060 | about $\chi^3 d$ per star and step in principle. Cylinder 2 ns at $\chi = 128$ takes 31 min on a CPU and 4 min on the RTX 4060 in float32. On an H100, going from $\chi = 128$ to 256 only doubled the wall time, because small SVDs leave the GPU underused |
-| Where it breaks | $q$ above about 30 on a single 80 GB GPU. Long anneals need large cores because correlations spread further | long anneals build more entanglement, so a fixed $\chi$ loses accuracy. Long anneals also need float64 ([page 5](05-validation.md)) |
-| Good hardware | any GPU with 8 GB for $q \le 24$ | an A100 or H100 for float64 and $\chi \ge 256$ |
+| Where it breaks | $q$ above about 30 on a single 80 GB GPU. Long anneals need large cores because correlations spread further | long anneals build more entanglement, so a fixed $\chi$ loses accuracy. In float32 they need the QR-based SVD driver ([page 5](05-validation.md)) |
+| Good hardware | any GPU with 8 GB for $q \le 24$ | a 48 GB card such as an A6000 for $\chi = 256$ in float32; float64 needs twice the memory |
 
 A rule of thumb: OC-CCS is the cheap and accurate tool at 2 ns and degrades at 20 ns, where the inverse reconstruction stops being PD. MPS-CCS is the tool for long anneals.
 
@@ -74,12 +74,12 @@ A rule of thumb: OC-CCS is the cheap and accurate tool at 2 ns and degrades at 2
 | `src/css_experiments/core.py`, `core_conditional.py` | CPU reference evolution of one core, isolated or conditional |
 | `src/css_experiments/cuda_engine.py`, `csrc/ccs_kernels.cu` | fused CUDA kernels that evolve many cores at once. Compiled on first use, in float32 (default) or float64 (`precision="float64"`) |
 | `src/css_experiments/occcs.py` | OC-CCS driver, the three reconstructions, the error metric |
-| `src/css_experiments/mps_ccs.py` | MPS-CCS on the CPU: partitions, block order, stars, time grid |
-| `src/css_experiments/mps_ccs_torch.py` | the same algorithm on the GPU with PyTorch, in complex64 or complex128 |
+| `src/css_experiments/mps_ccs.py` | MPS-CCS set-up: partitions, block order, stars, block operators, time grid |
+| `src/css_experiments/mps_ccs_torch.py` | the MPS-CCS engine in PyTorch, on a CUDA GPU (default) or the CPU, in complex64 or complex128 |
 | `src/css_experiments/data.py` | loaders for the Zenodo data |
 | `scripts/run_occcs.py`, `scripts/run_mps_ccs.py` | command-line drivers that save one result file per run or seed |
 
-The counterdiabatic extension adds `cd.py` and `occcs_cd.py`, described on [page 6](06-cd-theory.md). How to run everything is on [page 8](08-running.md).
+The counterdiabatic extension adds `cd.py`, `occcs_cd.py` and `mps_ccs_cd.py`, described on [page 6](06-cd-theory.md) and [page 7](07-cd-results.md). How to run everything is on [page 8](08-running.md).
 
 ---
 
